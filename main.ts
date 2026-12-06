@@ -38,6 +38,9 @@ function validateTake(text: string): void {
   if (text.trim() !== text || text.includes("\n")) {
     throw new Error("entry must be a single trimmed line");
   }
+  if (/[*_`#]/.test(text)) {
+    throw new Error("entry must be plain text, not markdown");
+  }
   // One sentence: exactly one terminal period, at the end. Decimal
   // points and abbreviations are not used in this entry.
   const terminators = text.match(/\.(?=\s|$)/g) ?? [];
@@ -64,4 +67,6 @@ validateTake(ENTRY);
 const out = process.env.OUTPUT_PATH ?? "/output/entry.txt";
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, ENTRY, "utf8");
-console.log(`wrote ${ENTRY.length} chars to ${out}`);
+console.log(
+  `wrote ${ENTRY.length} chars (${Buffer.byteLength(ENTRY, "utf8")} bytes) to ${out}`,
+);
