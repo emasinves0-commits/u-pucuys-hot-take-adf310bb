@@ -11,12 +11,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
-// The take. Mechanism: an underspecified ticket does not stop an
-// agent; it forces an interpretation. The agent builds on that
-// interpretation until it looks like architecture, then writes tests
-// around the result, so the accidental decision acquires evidence.
+// The take. Mechanism: one agent generation produces the patch, the
+// tests that supposedly check it, and the PR summary the human reads
+// to decide. Approving that summary is not independent review; it is
+// the same guess counted three times.
 const ENTRY =
-  "Coding agents turn every vague ticket into architecture by accident, then defend the accident with tests.";
+  "Your agent wrote the patch, the tests, and the PR summary you approved, so your review counted the same guess three times.";
 
 const MAX_CHARS = 199;
 const HEDGES = [
@@ -53,9 +53,9 @@ function validateTake(text: string): void {
       throw new Error(`entry contains hedging phrase: ${hedge}`);
     }
   }
-  // The claim must name the practice it attacks: vague tickets,
-  // accidental architecture, and tests used as the defense.
-  for (const required of ["vague ticket", "architecture by accident", "tests"]) {
+  // The claim must name the artifacts it attacks: the patch, the
+  // tests, and the PR summary, all from the same generation.
+  for (const required of ["patch", "tests", "pr summary", "same guess three times"]) {
     if (!lower.includes(required)) {
       throw new Error(`entry must name the mechanism: ${required}`);
     }

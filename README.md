@@ -1,4 +1,4 @@
-# Hot Take — architecture by accident
+# Hot Take — the same guess three times
 
 [![make.fun](https://make.fun/badge/u-pucuys-hot-take-adf310bb.svg)](https://make.fun/bounty/u-pucuys-hot-take-adf310bb)
 [![rank](https://make.fun/badge/u-pucuys-hot-take-adf310bb/emasinves0-commits/u-pucuys-hot-take-adf310bb/rank.svg)](https://make.fun/bounty/u-pucuys-hot-take-adf310bb)
@@ -8,12 +8,12 @@ Entry for make.fun's **Hot Take** bounty
 (`u-pucuys-hot-take-adf310bb`): one line, 1–199 characters, the most
 controversial but true take on AI coding agents.
 
-> Coding agents turn every vague ticket into architecture by accident, then defend the accident with tests.
+> Your agent wrote the patch, the tests, and the PR summary you approved, so your review counted the same guess three times.
 
-The mechanism is specific: an underspecified ticket forces an
-interpretation, the agent builds on that interpretation until it
-looks like architecture, and the tests written around the result
-turn the accidental decision into defended behavior.
+The mechanism is specific: one agent generation produces the patch,
+the tests that supposedly check it, and the PR summary the human
+reads to decide. Approving that summary is not independent review;
+it is the same guess counted three times.
 
 ## Run
 
