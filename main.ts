@@ -1,31 +1,37 @@
-// Hot Take entrypoint — emits the one-line take to entry.txt in the output dir.
+// Hot Take rev3 entrypoint: writes the single sealed entry line to
+// the grader-provided output location. The make.fun grader runs with
+// cwd=/ and a read-only /bot, so the destination must come from the
+// environment, never from a path relative to this file.
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname } from "node:path";
 
-const TAKE_TEXT =
+// The rev3 challenger, byte for byte: the agent regenerates the
+// snapshot from the broken screen, the reader's approval certifies
+// it, and the test passes by comparing the code to itself. Keep it
+// as one literal so the output stays exactly 146 bytes with no
+// trailing newline added.
+const sealedTake =
   "Your agent updated the snapshot to match the broken screen, you approved the diff, and the test now passes because it compares the code to itself.";
 
-const EXPECTED_TAKE_CHARS = 146;
-
-function assertTakeIsLegal(take: string): void {
-  if (take.length !== EXPECTED_TAKE_CHARS) {
-    throw new Error(`take is ${take.length} chars, expected ${EXPECTED_TAKE_CHARS}`);
-  }
-  if (take.length < 1 || take.length > 240) {
-    throw new Error(`take length ${take.length} outside 1..240`);
-  }
-  if (/[\r\n]/.test(take)) {
-    throw new Error("take must stay on a single line");
-  }
+// Destination precedence: an explicit OUTPUT_PATH wins; otherwise the
+// grader's MAKEFUN_OUTPUT_DIR directory gets entry.txt inside it; the
+// last resort is the conventional /output/entry.txt location.
+function resolveDestination(): string {
+  const explicit = process.env.OUTPUT_PATH;
+  if (explicit && explicit.length > 0) return explicit;
+  const graderDir = process.env.MAKEFUN_OUTPUT_DIR;
+  if (graderDir && graderDir.length > 0) return `${graderDir}/entry.txt`;
+  return "/output/entry.txt";
 }
 
-function emitTake(): void {
-  assertTakeIsLegal(TAKE_TEXT);
-  const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-  mkdirSync(outDir, { recursive: true });
-  const target = join(outDir, "entry.txt");
-  writeFileSync(target, TAKE_TEXT, { encoding: "utf8" });
-  chmodSync(target, 0o644);
+const destination = resolveDestination();
+// Guard: the sealed line must stay exactly 146 bytes; fail loudly
+// rather than ship a silently altered entry.
+if (Buffer.byteLength(sealedTake, "utf8") !== 146) {
+  throw new Error(`sealedTake must be 146 bytes, got ${Buffer.byteLength(sealedTake, "utf8")}`);
 }
-
-emitTake();
+mkdirSync(dirname(destination), { recursive: true });
+writeFileSync(destination, sealedTake, { encoding: "utf8", mode: 0o644 });
+// writeFileSync's mode is masked by umask; set 0644 explicitly so the
+// grader always sees the exact permissions the spec promises.
+chmodSync(destination, 0o644);
