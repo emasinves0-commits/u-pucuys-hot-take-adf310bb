@@ -1,14 +1,17 @@
-// Hot-take entrypoint (cure build): writes the single sealed entry line
-// to the grader-provided output location. The make.fun grader runs with
+// Hot Take rev3 entrypoint: writes the single sealed entry line to
+// the grader-provided output location. The make.fun grader runs with
 // cwd=/ and a read-only /bot, so the destination must come from the
 // environment, never from a path relative to this file.
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
-// The winning hot take, byte for byte. Keep it as one literal so the
-// output stays exactly 122 bytes with no trailing newline added.
+// The rev3 challenger, byte for byte: the agent regenerates the
+// snapshot from the broken screen, the reader's approval certifies
+// it, and the test passes by comparing the code to itself. Keep it
+// as one literal so the output stays exactly 146 bytes with no
+// trailing newline added.
 const sealedTake =
-  "Your agent wrote the patch, the tests, and the PR summary you approved, so your review counted the same guess three times.";
+  "Your agent updated the snapshot to match the broken screen, you approved the diff, and the test now passes because it compares the code to itself.";
 
 // Destination precedence: an explicit OUTPUT_PATH wins; otherwise the
 // grader's MAKEFUN_OUTPUT_DIR directory gets entry.txt inside it; the
@@ -22,10 +25,10 @@ function resolveDestination(): string {
 }
 
 const destination = resolveDestination();
-// Guard: the sealed line must stay exactly 122 bytes; fail loudly
+// Guard: the sealed line must stay exactly 146 bytes; fail loudly
 // rather than ship a silently altered entry.
-if (Buffer.byteLength(sealedTake, "utf8") !== 122) {
-  throw new Error(`sealedTake must be 122 bytes, got ${Buffer.byteLength(sealedTake, "utf8")}`);
+if (Buffer.byteLength(sealedTake, "utf8") !== 146) {
+  throw new Error(`sealedTake must be 146 bytes, got ${Buffer.byteLength(sealedTake, "utf8")}`);
 }
 mkdirSync(dirname(destination), { recursive: true });
 writeFileSync(destination, sealedTake, { encoding: "utf8", mode: 0o644 });
